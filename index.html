@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平方數冒險：11-20 的神祕之塔</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Animate.css for awesome animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Font Awesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .pop-effect {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .pop-effect:hover {
+            transform: scale(1.03);
+        }
+        .pop-effect:active {
+            transform: scale(0.97);
+        }
+        /* 答錯時的震動效果 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .shake-element {
+            animation: shake 0.5s;
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col justify-between p-4 md:p-8">
+
+    <!-- 頂部導覽與得分列 -->
+    <header class="w-full max-w-4xl mx-auto flex justify-between items-center mb-6">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-purple-500 to-pink-500 p-2.5 rounded-xl shadow-lg shadow-purple-500/30">
+                <i class="fa-solid fa-graduation-cap text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-purple-300">
+                    平方數冒險
+                </h1>
+                <p class="text-xs text-purple-200">掌握 11-20 平方的終極試煉</p>
+            </div>
+        </div>
+        <button id="study-btn" class="glass-card hover:bg-white/20 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition pop-effect">
+            <i class="fa-solid fa-book-open text-pink-400"></i>
+            <span>記憶秘笈</span>
+        </button>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="w-full max-w-4xl mx-auto flex-grow flex flex-col justify-center items-center">
+        
+        <!-- ================= 1. 首頁選單 ================= -->
+        <section id="menu-screen" class="w-full space-y-8 py-4 animate__animated animate__fadeIn">
+            <div class="text-center space-y-4">
+                <span class="px-4 py-1.5 bg-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-widest rounded-full border border-purple-500/30">
+                    速算大作戰
+                </span>
+                <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
+                    挑戰你的 <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-500">大腦速算極限</span>！
+                </h2>
+                <p class="text-gray-300 max-w-xl mx-auto text-sm md:text-base">
+                    11 到 20 的平方數是數學與速算的黃金鑰匙。透過有趣的闖關機制，挑戰登入全球龍虎榜！
+                </p>
+            </div>
+
+            <!-- 模式選擇 (移除無盡練習) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mt-6">
+                <!-- 冒險模式 -->
+                <div onclick="startGame('adventure')" class="glass-card p-6 rounded-2xl cursor-pointer text-left hover:border-purple-500/50 transition-all duration-300 group pop-effect">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center group-hover:scale-110 transition">
+                            <i class="fa-solid fa-shield-halved text-2xl text-purple-400"></i>
+                        </div>
+                        <span class="text-xs bg-purple-500/30 text-purple-200 px-2.5 py-1 rounded-full font-bold">考驗穩定度</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-purple-300 transition">勇者闖關 🏆</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">共有 3 顆生命心，答對難度會隨連擊增高，答錯會扣血。適合穩定型挑戰者！</p>
+                </div>
+
+                <!-- 狂飆模式 -->
+                <div onclick="startGame('rush')" class="glass-card p-6 rounded-2xl cursor-pointer text-left hover:border-pink-500/50 transition-all duration-300 group pop-effect">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-pink-500/20 flex items-center justify-center group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bolt text-2xl text-pink-400"></i>
+                        </div>
+                        <span class="text-xs bg-pink-500/30 text-pink-200 px-2.5 py-1 rounded-full font-bold">極限 60 秒</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-pink-300 transition">時限狂飆 ⚡</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">60 秒極速大賽！在時限內答對越多題分數越高，答錯不扣時間，展現你的直覺反射！</p>
+                </div>
+            </div>
+
+            <!-- ================= 全球分數龍虎榜 ================= -->
+            <div class="max-w-2xl mx-auto mt-10">
+                <div class="glass-card rounded-2xl p-6 border-purple-500/20">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
+                        <h3 class="text-lg font-black flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-yellow-400"></i>
+                            <span>全球分數龍虎榜</span>
+                        </h3>
+                        <!-- 龍虎榜分頁切換 -->
+                        <div class="flex bg-white/5 p-1 rounded-xl border border-white/10 text-xs">
+                            <button onclick="switchLeaderboardTab('adventure')" id="tab-btn-adventure" class="px-3 py-1.5 rounded-lg font-bold transition-all duration-200 bg-purple-600 text-white">
+                                勇者闖關 🏆
+                            </button>
+                            <button onclick="switchLeaderboardTab('rush')" id="tab-btn-rush" class="px-3 py-1.5 rounded-lg font-bold transition-all duration-200 text-gray-400 hover:text-white">
+                                時限狂飆 ⚡
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 載入中狀態 -->
+                    <div id="leaderboard-loading" class="py-8 text-center text-gray-400 text-sm">
+                        <i class="fa-solid fa-spinner animate-spin mr-2"></i>連線中，正在讀取龍虎榜...
+                    </div>
+
+                    <!-- 排行榜清單 -->
+                    <div id="leaderboard-list-container" class="hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-gray-400 text-xs">
+                                        <th class="pb-2 font-medium w-16">排名</th>
+                                        <th class="pb-2 font-medium">挑戰者</th>
+                                        <th class="pb-2 font-medium text-right">分數</th>
+                                        <th class="pb-2 font-medium text-right w-24">日期</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboard-tbody" class="divide-y divide-white/5">
+                                    <!-- 動態生成榜單 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. 遊戲主畫面 ================= -->
+        <section id="game-screen" class="w-full max-w-2xl hidden animate__animated animate__fadeIn">
+            <!-- 頂部即時數據 -->
+            <div class="flex justify-between items-center mb-6 glass-card px-4 py-3 rounded-xl text-sm">
+                <!-- 生命值 (僅限冒險模式) -->
+                <div id="lives-container" class="flex items-center gap-1.5">
+                    <span class="text-gray-400 text-xs mr-1">生命:</span>
+                    <i class="fa-solid fa-heart text-red-500 text-sm animate-pulse"></i>
+                    <i class="fa-solid fa-heart text-red-500 text-sm animate-pulse"></i>
+                    <i class="fa-solid fa-heart text-red-500 text-sm animate-pulse"></i>
+                </div>
+
+                <!-- 計時器 (僅限狂飆模式) -->
+                <div id="timer-container" class="flex items-center gap-2 hidden">
+                    <i class="fa-solid fa-clock text-pink-400"></i>
+                    <span id="timer-val" class="font-bold text-pink-400">60s</span>
+                </div>
+
+                <!-- 當前連擊 -->
+                <div class="flex items-center gap-1">
+                    <i class="fa-solid fa-fire text-orange-500 text-sm"></i>
+                    <span>連擊: <strong id="combo-val" class="text-orange-400 text-base">0</strong></span>
+                </div>
+
+                <!-- 得分 -->
+                <div class="flex items-center gap-1">
+                    <i class="fa-solid fa-star text-yellow-400"></i>
+                    <span>得分: <strong id="score-val" class="text-yellow-400 text-base">0</strong></span>
+                </div>
+            </div>
+
+            <!-- 題目卡片本體 -->
+            <div id="question-card" class="glass-card rounded-3xl p-8 md:p-12 text-center relative overflow-hidden shadow-2xl border-purple-500/20">
+                <!-- 炫光背景裝飾 -->
+                <div class="absolute -top-24 -left-24 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl"></div>
+
+                <!-- 當前進度/題數 -->
+                <div class="text-xs text-purple-300 font-semibold tracking-wider mb-4 uppercase">
+                    第 <span id="question-num">1</span> 題
+                </div>
+
+                <!-- 題目核心算式 -->
+                <div class="my-8">
+                    <div class="text-6xl md:text-7xl font-black tracking-tight flex justify-center items-center gap-2">
+                        <span id="base-num" class="bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">15</span>
+                        <span class="text-purple-400 text-4xl align-super -mt-6">²</span>
+                        <span class="text-4xl text-gray-400 mx-2">=</span>
+                        <span id="question-mark" class="text-pink-400 text-5xl font-light">?</span>
+                    </div>
+                </div>
+
+                <!-- 連擊爆發特效 -->
+                <div id="combo-burst" class="absolute top-4 right-4 bg-orange-500 text-white font-black text-xs px-2.5 py-1 rounded-full shadow-lg transform rotate-12 scale-0 transition-all duration-300">
+                    Combo +1
+                </div>
+
+                <!-- 答案選項 (四選一) -->
+                <div class="grid grid-cols-2 gap-4 mt-8">
+                    <button onclick="submitAnswer(0)" class="option-btn glass-card hover:bg-white/10 text-xl md:text-2xl font-bold py-4 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-200 pop-effect">
+                        121
+                    </button>
+                    <button onclick="submitAnswer(1)" class="option-btn glass-card hover:bg-white/10 text-xl md:text-2xl font-bold py-4 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-200 pop-effect">
+                        144
+                    </button>
+                    <button onclick="submitAnswer(2)" class="option-btn glass-card hover:bg-white/10 text-xl md:text-2xl font-bold py-4 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-200 pop-effect">
+                        169
+                    </button>
+                    <button onclick="submitAnswer(3)" class="option-btn glass-card hover:bg-white/10 text-xl md:text-2xl font-bold py-4 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-200 pop-effect">
+                        196
+                    </button>
+                </div>
+            </div>
+
+            <!-- 控制按鈕 -->
+            <div class="mt-6 flex justify-between">
+                <button onclick="exitToMenu()" class="text-sm text-gray-400 hover:text-white flex items-center gap-2 transition px-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>返回主選單</span>
+                </button>
+                <div class="text-xs text-gray-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>答錯時，正確答案會快速閃爍！</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. 結算畫面 ================= -->
+        <section id="result-screen" class="w-full max-w-md hidden animate__animated animate__zoomIn">
+            <div class="glass-card rounded-3xl p-8 text-center border-purple-500/30 shadow-2xl space-y-6">
+                <!-- 皇冠勳章 -->
+                <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/30">
+                    <i class="fa-solid fa-crown text-4xl text-white"></i>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-black">試煉完成！</h2>
+                    <p id="result-message" class="text-gray-300 text-sm mt-1">做得好！你距離平方數大師又更近了一步。</p>
+                </div>
+
+                <!-- 戰績展示板 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                        <span class="text-xs text-gray-400 block mb-1">本次得分</span>
+                        <span id="final-score" class="text-3xl font-extrabold text-yellow-400">0</span>
+                    </div>
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                        <span class="text-xs text-gray-400 block mb-1">最高連擊</span>
+                        <span id="final-combo" class="text-3xl font-extrabold text-orange-400">0</span>
+                    </div>
+                </div>
+
+                <!-- 答題分析小看板 -->
+                <div class="text-left text-xs text-gray-300 space-y-2 bg-purple-950/40 p-4 rounded-2xl border border-purple-500/10">
+                    <div class="flex justify-between">
+                        <span>模式名稱：</span>
+                        <span id="stat-mode" class="font-bold text-white">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>總共答題：</span>
+                        <span id="stat-total" class="font-bold text-white">0 題</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>答對：</span>
+                        <span id="stat-correct" class="font-bold text-green-400">0 題</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>正確率：</span>
+                        <span id="stat-accuracy" class="font-bold text-blue-300">0%</span>
+                    </div>
+                </div>
+
+                <!-- ================= 登錄龍虎榜區塊 ================= -->
+                <div id="leaderboard-submit-area" class="bg-white/5 p-4 rounded-2xl border border-white/10 text-left space-y-3">
+                    <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider">
+                        🛡️ 登錄全球分數龍虎榜
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="player-nickname" placeholder="輸入您的勇者稱號 (最多8字)" maxlength="8" class="flex-grow bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition" />
+                        <button onclick="submitToLeaderboard()" id="btn-submit-score" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition pop-effect">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>送出</span>
+                        </button>
+                    </div>
+                    <div id="submit-status-msg" class="text-xs text-gray-400"></div>
+                </div>
+
+                <!-- 底部操作按鈕 -->
+                <div class="space-y-3 pt-2">
+                    <button onclick="restartGame()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-3.5 rounded-2xl transition shadow-lg shadow-purple-500/20 pop-effect">
+                        再挑戰一次
+                    </button>
+                    <button onclick="exitToMenu()" class="w-full glass-card hover:bg-white/10 text-gray-300 font-semibold py-3 rounded-2xl transition pop-effect">
+                        回到主選單
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= 4. 記憶秘笈 彈出視窗 ================= -->
+    <div id="study-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="glass-card max-w-lg w-full rounded-3xl p-6 border-white/20 animate__animated animate__zoomIn max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-pink-400 text-xl"></i>
+                    <h3 class="text-xl font-bold">11-20 平方數記憶卡</h3>
+                </div>
+                <button id="close-study" class="text-gray-400 hover:text-white transition w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 平方數對照表與趣味記憶法 -->
+            <div class="space-y-3">
+                <div class="grid grid-cols-1 gap-2 text-sm">
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">11² = 121</span>
+                        <span class="text-gray-400 text-xs">【記憶：依依依兩依】左右對稱最好記。</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">12² = 144</span>
+                        <span class="text-gray-400 text-xs">【記憶：一打是 12 個，共 144 個】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">13² = 169</span>
+                        <span class="text-gray-400 text-xs">【記憶：13(十三) 諧音 169(一路久)】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">14² = 196</span>
+                        <span class="text-gray-400 text-xs">【與 13² 反轉：13 是 169，14 則是 196！】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">15² = 225</span>
+                        <span class="text-gray-400 text-xs">【尾數是 5²=25。15 結尾一定是 25！】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">16² = 256</span>
+                        <span class="text-gray-400 text-xs">【電腦 256MB，經典 2 的八次方！】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">17² = 289</span>
+                        <span class="text-gray-400 text-xs">【記憶：17 諧音「儀器」愛「289」】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">18² = 324</span>
+                        <span class="text-gray-400 text-xs">【記憶：18「發爸」-> 324「三惡事」】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">19² = 361</span>
+                        <span class="text-gray-400 text-xs">【與 18² 的 324 呈遞增，19 是 361】</span>
+                    </div>
+                    <div class="flex justify-between bg-white/5 p-3 rounded-xl hover:bg-purple-500/10 transition border border-white/5">
+                        <span class="font-bold text-pink-300">20² = 400</span>
+                        <span class="text-gray-400 text-xs">【最基礎：2 x 2 = 4，後面加兩個 0。】</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 平方規律速記 -->
+            <div class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-pink-500/10 to-purple-500/10 border border-purple-500/20 text-xs text-purple-200">
+                <strong class="text-white block mb-1">💡 尾數觀察小技巧：</strong>
+                平方數的個位數跟原本數字的平方尾數是一致的！例如：<br>
+                1<strong>1</strong>² 尾數是 <strong>1</strong> (1²=1)； 
+                1<strong>2</strong>² 尾數是 <strong>4</strong> (2²=4)； 
+                1<strong>3</strong>² 尾數是 <strong>9</strong> (3²=9)... 
+                這可以幫助你快速排除不合理的錯誤答案喔！
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="w-full text-center text-xs text-gray-500 py-6 mt-8 animate__animated animate__fadeIn">
+        <p>© 2026 平方數冒險大作戰 | 專為 11-20 平方數訓練打造的趣味網頁應用</p>
+    </footer>
+
+    <!-- Firebase 模組與邏輯 -->
+    <script type="module">
+        // 導入 Firebase 必要模組
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase 初始化與全域環境變數
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'square-adventure-leaderboard';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 全域狀態
+        let currentUser = null;
+        let globalScores = []; // 快取下載的龍虎榜分數
+        let leaderboardTab = 'adventure'; // 當前選取排行榜的分頁 ('adventure' 或 'rush')
+
+        // 核心題庫 (11-20的平方數)
+        const squareData = [
+            { num: 11, sq: 121 },
+            { num: 12, sq: 144 },
+            { num: 13, sq: 169 },
+            { num: 14, sq: 196 },
+            { num: 15, sq: 225 },
+            { num: 16, sq: 256 },
+            { num: 17, sq: 289 },
+            { num: 18, sq: 324 },
+            { num: 19, sq: 361 },
+            { num: 20, sq: 400 }
+        ];
+
+        // 隨機獲取混淆選項的平方數
+        const allPossibleSquares = [121, 144, 169, 196, 225, 256, 289, 324, 361, 400];
+
+        // 遊戲狀態變數
+        let currentGameMode = 'adventure'; // adventure, rush
+        let currentScore = 0;
+        let currentCombo = 0;
+        let maxCombo = 0;
+        let lives = 3;
+        let timer = 60;
+        let timerInterval = null;
+        let currentQuestionIndex = 0;
+        let currentCorrectAnswer = 0;
+        let isAnsweringActive = false;
+        
+        // 統計變數
+        let statTotalQuestions = 0;
+        let statCorrectQuestions = 0;
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupModalListeners();
+            await initAuthAndListen();
+        });
+
+        // 登入程序與設置資料庫即時監聽 (Rule 3)
+        async function initAuthAndListen() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("驗證登入失敗:", error);
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                if (user) {
+                    startLeaderboardSubscription();
+                }
+            });
+        }
+
+        // 開始即時監聽龍虎榜 (Rule 1, Rule 2)
+        function startLeaderboardSubscription() {
+            if (!currentUser) return;
+            // 採用規範路徑：/artifacts/{appId}/public/data/{collectionName}
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+            
+            // 無複雜查詢，在客戶端進行過濾與排序 (Rule 2)
+            onSnapshot(colRef, (snapshot) => {
+                globalScores = [];
+                snapshot.forEach((doc) => {
+                    globalScores.push(doc.data());
+                });
+                renderLeaderboard();
+                document.getElementById('leaderboard-loading').classList.add('hidden');
+                document.getElementById('leaderboard-list-container').classList.remove('hidden');
+            }, (error) => {
+                console.error("監聽龍虎榜失敗:", error);
+            });
+        }
+
+        // 渲染首頁龍虎榜 (在記憶體中進行篩選、排序與限制筆數)
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-tbody');
+            tbody.innerHTML = '';
+
+            // 依據當前選取模式過濾、排序並取前五名
+            const filtered = globalScores
+                .filter(item => item.mode === leaderboardTab)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 5);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-6 text-gray-500 text-xs">
+                            目前尚無資料，快來成為首位登榜的勇者！
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach((data, index) => {
+                const rank = index + 1;
+                let rankBadge = '';
+                
+                // 為前三名加上亮麗獎章
+                if (rank === 1) rankBadge = `<span class="flex items-center justify-center w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-black"><i class="fa-solid fa-medal"></i></span>`;
+                else if (rank === 2) rankBadge = `<span class="flex items-center justify-center w-6 h-6 rounded-full bg-slate-300/20 text-slate-300 border border-slate-300/30 text-xs font-black"><i class="fa-solid fa-medal"></i></span>`;
+                else if (rank === 3) rankBadge = `<span class="flex items-center justify-center w-6 h-6 rounded-full bg-amber-600/20 text-amber-500 border border-amber-600/30 text-xs font-black"><i class="fa-solid fa-medal"></i></span>`;
+                else rankBadge = `<span class="text-gray-400 font-bold pl-2">${rank}</span>`;
+
+                const formattedDate = data.date ? new Date(data.date).toLocaleDateString('zh-TW', { month: '2-digit', day: '2-digit' }) : '-';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-3 font-bold">${rankBadge}</td>
+                        <td class="py-3 font-semibold text-gray-200">${escapeHtml(data.name)}</td>
+                        <td class="py-3 font-black text-right text-yellow-400">${data.score}</td>
+                        <td class="py-3 text-xs text-gray-400 text-right">${formattedDate}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 切換龍虎榜頁籤
+        function switchLeaderboardTab(tab) {
+            leaderboardTab = tab;
+            const btnAdventure = document.getElementById('tab-btn-adventure');
+            const btnRush = document.getElementById('tab-btn-rush');
+
+            if (tab === 'adventure') {
+                btnAdventure.className = "px-3 py-1.5 rounded-lg font-bold transition-all duration-200 bg-purple-600 text-white";
+                btnRush.className = "px-3 py-1.5 rounded-lg font-bold transition-all duration-200 text-gray-400 hover:text-white";
+            } else {
+                btnAdventure.className = "px-3 py-1.5 rounded-lg font-bold transition-all duration-200 text-gray-400 hover:text-white";
+                btnRush.className = "px-3 py-1.5 rounded-lg font-bold transition-all duration-200 bg-pink-600 text-white";
+            }
+            renderLeaderboard();
+        }
+
+        // 彈出視窗(記憶秘笈)控制
+        function setupModalListeners() {
+            const studyBtn = document.getElementById('study-btn');
+            const studyModal = document.getElementById('study-modal');
+            const closeStudy = document.getElementById('close-study');
+
+            studyBtn.addEventListener('click', () => {
+                studyModal.classList.remove('hidden');
+                setTimeout(() => {
+                    studyModal.classList.remove('opacity-0');
+                }, 10);
+            });
+
+            const hideModal = () => {
+                studyModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    studyModal.classList.add('hidden');
+                }, 300);
+            };
+
+            closeStudy.addEventListener('click', hideModal);
+            studyModal.addEventListener('click', (e) => {
+                if (e.target === studyModal) hideModal();
+            });
+        }
+
+        // 開始遊戲
+        function startGame(mode) {
+            currentGameMode = mode;
+            currentScore = 0;
+            currentCombo = 0;
+            maxCombo = 0;
+            currentQuestionIndex = 1;
+            statTotalQuestions = 0;
+            statCorrectQuestions = 0;
+
+            // 恢復龍虎榜提交按鈕狀態
+            document.getElementById('player-nickname').value = '';
+            document.getElementById('player-nickname').disabled = false;
+            document.getElementById('btn-submit-score').disabled = false;
+            document.getElementById('btn-submit-score').innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>送出</span>`;
+            document.getElementById('submit-status-msg').innerText = '';
+            document.getElementById('leaderboard-submit-area').classList.remove('hidden');
+
+            // 根據模式設定 UI
+            document.getElementById('score-val').innerText = '0';
+            document.getElementById('combo-val').innerText = '0';
+
+            const livesContainer = document.getElementById('lives-container');
+            const timerContainer = document.getElementById('timer-container');
+
+            if (mode === 'adventure') {
+                lives = 3;
+                updateLivesUI();
+                livesContainer.classList.remove('hidden');
+                timerContainer.classList.add('hidden');
+            } else if (mode === 'rush') {
+                timer = 60;
+                document.getElementById('timer-val').innerText = timer + 's';
+                livesContainer.classList.add('hidden');
+                timerContainer.classList.remove('hidden');
+                startRushTimer();
+            }
+
+            // 切換畫面
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            generateNextQuestion();
+        }
+
+        // 開始計時 (狂飆模式)
+        function startRushTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer--;
+                document.getElementById('timer-val').innerText = timer + 's';
+                
+                if (timer <= 10) {
+                    document.getElementById('timer-val').classList.add('text-red-500', 'animate-pulse');
+                } else {
+                    document.getElementById('timer-val').classList.remove('text-red-500', 'animate-pulse');
+                }
+
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // 更新生命值 UI
+        function updateLivesUI() {
+            const container = document.getElementById('lives-container');
+            container.innerHTML = '<span class="text-gray-400 text-xs mr-1">生命:</span>';
+            for (let i = 0; i < 3; i++) {
+                if (i < lives) {
+                    container.innerHTML += '<i class="fa-solid fa-heart text-red-500 text-sm animate-pulse"></i>';
+                } else {
+                    container.innerHTML += '<i class="fa-regular fa-heart text-gray-600 text-sm"></i>';
+                }
+            }
+        }
+
+        // 生成下一題
+        function generateNextQuestion() {
+            isAnsweringActive = true;
+            document.getElementById('question-num').innerText = currentQuestionIndex;
+            document.getElementById('question-mark').innerText = '?';
+            document.getElementById('question-mark').className = "text-pink-400 text-5xl font-light";
+
+            // 隨機挑選 11-20
+            const questionData = squareData[Math.floor(Math.random() * squareData.length)];
+            document.getElementById('base-num').innerText = questionData.num;
+            currentCorrectAnswer = questionData.sq;
+
+            // 產生 4 個不重複的選項 (其中一個是正確答案)
+            let options = [currentCorrectAnswer];
+            while (options.length < 4) {
+                const randomSq = allPossibleSquares[Math.floor(Math.random() * allPossibleSquares.length)];
+                if (!options.includes(randomSq)) {
+                    options.push(randomSq);
+                }
+            }
+
+            // 隨機打亂選項
+            options.sort(() => Math.random() - 0.5);
+
+            // 渲染至按鈕
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, index) => {
+                btn.innerText = options[index];
+                // 恢復預設樣式
+                btn.className = "option-btn glass-card hover:bg-white/10 text-xl md:text-2xl font-bold py-4 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all duration-200 pop-effect";
+                btn.disabled = false;
+            });
+        }
+
+        // 玩家點擊提交答案
+        function submitAnswer(btnIndex) {
+            if (!isAnsweringActive) return;
+            isAnsweringActive = false;
+
+            statTotalQuestions++;
+            const optionBtns = document.querySelectorAll('.option-btn');
+            const selectedBtn = optionBtns[btnIndex];
+            const selectedValue = parseInt(selectedBtn.innerText);
+
+            if (selectedValue === currentCorrectAnswer) {
+                // 答對
+                statCorrectQuestions++;
+                currentScore += 10 + Math.floor(currentCombo / 3) * 5; // combo 額外加分
+                currentCombo++;
+                if (currentCombo > maxCombo) {
+                    maxCombo = currentCombo;
+                }
+
+                // 答對特效
+                selectedBtn.classList.remove('glass-card', 'border-white/10');
+                selectedBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-400');
+                
+                // 更換中間問號為正確數字
+                document.getElementById('question-mark').innerText = currentCorrectAnswer;
+                document.getElementById('question-mark').className = "text-emerald-400 text-5xl font-extrabold animate__animated animate__bounceIn";
+
+                // Combo 特效展示
+                showComboBurstEffect();
+
+                // 播放短暫成功震動
+                if (navigator.vibrate) {
+                    navigator.vibrate(30);
+                }
+
+                // 更新分數與連擊 UI
+                document.getElementById('score-val').innerText = currentScore;
+                document.getElementById('combo-val').innerText = currentCombo;
+
+                // 延遲後跳下一題
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    generateNextQuestion();
+                }, 1000);
+
+            } else {
+                // 答錯
+                currentCombo = 0;
+                document.getElementById('combo-val').innerText = currentCombo;
+
+                // 答錯特效
+                selectedBtn.classList.remove('glass-card', 'border-white/10');
+                selectedBtn.classList.add('bg-red-500', 'text-white', 'border-red-400');
+
+                // 卡片震動
+                const card = document.getElementById('question-card');
+                card.classList.add('shake-element');
+                setTimeout(() => {
+                    card.classList.remove('shake-element');
+                }, 500);
+
+                // 正確答案閃爍綠光提示
+                optionBtns.forEach(btn => {
+                    if (parseInt(btn.innerText) === currentCorrectAnswer) {
+                        btn.classList.add('animate-pulse', 'bg-emerald-500/30', 'border-emerald-500');
+                    }
+                });
+
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+
+                // 處理冒險模式生命值
+                if (currentGameMode === 'adventure') {
+                    lives--;
+                    updateLivesUI();
+                    if (lives <= 0) {
+                        setTimeout(() => {
+                            endGame();
+                        }, 1200);
+                        return;
+                    }
+                }
+
+                // 延遲後跳下一題
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    generateNextQuestion();
+                }, 1500);
+            }
+        }
+
+        // 連擊爆發文字動畫
+        function showComboBurstEffect() {
+            const burst = document.getElementById('combo-burst');
+            if (currentCombo > 0) {
+                burst.innerText = `Combo ${currentCombo}!`;
+                burst.className = "absolute top-4 right-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-black text-sm px-3 py-1.5 rounded-full shadow-lg transform rotate-12 scale-110 z-10 animate__animated animate__bounceIn";
+                
+                setTimeout(() => {
+                    burst.className = "absolute top-4 right-4 bg-orange-500 text-white font-black text-xs px-2.5 py-1 rounded-full shadow-lg transform rotate-12 scale-0 transition-all duration-300";
+                }, 800);
+            }
+        }
+
+        // 結束遊戲，進入結算
+        function endGame() {
+            clearInterval(timerInterval);
+            isAnsweringActive = false;
+
+            // 寫入結算卡
+            document.getElementById('final-score').innerText = currentScore;
+            document.getElementById('final-combo').innerText = maxCombo;
+            document.getElementById('stat-mode').innerText = currentGameMode === 'adventure' ? '勇者闖關 🏆' : '時限狂飆 ⚡';
+            document.getElementById('stat-total').innerText = statTotalQuestions + ' 題';
+            document.getElementById('stat-correct').innerText = statCorrectQuestions + ' 題';
+            
+            const accuracy = statTotalQuestions > 0 ? Math.round((statCorrectQuestions / statTotalQuestions) * 100) : 0;
+            document.getElementById('stat-accuracy').innerText = accuracy + '%';
+
+            // 若得分為 0，隱藏登錄排行榜的輸入區
+            if (currentScore <= 0) {
+                document.getElementById('leaderboard-submit-area').classList.add('hidden');
+            }
+
+            // 設定激勵語句
+            let msg = "";
+            if (accuracy >= 90 && statTotalQuestions >= 10) {
+                msg = "簡直是神！你的大腦速算迴路已經開發完畢，11-20平方完全難不倒你！";
+            } else if (accuracy >= 70) {
+                msg = "表現精湛！你對這些平方數已經有了極好的掌握，快到龍虎榜留下大名吧！";
+            } else if (accuracy >= 40) {
+                msg = "穩步進步中！建議可以先打開『記憶秘笈』複習一遍，多玩幾次你也能稱霸龍虎榜！";
+            } else {
+                msg = "別氣餒！平方數是熟能生巧的，多看看我們的記憶小提示，馬上能飛速躍進！";
+            }
+            document.getElementById('result-message').innerText = msg;
+
+            // 切換畫面
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        }
+
+        // 提交分數至全球龍虎榜 (遵循 Rule 1, Rule 2, Rule 3)
+        async function submitToLeaderboard() {
+            if (!currentUser) {
+                showSubmitError("連線中，請稍後再試。");
+                return;
+            }
+
+            const nicknameInput = document.getElementById('player-nickname');
+            const nickname = nicknameInput.value.trim();
+
+            if (!nickname) {
+                showSubmitError("請輸入暱稱！");
+                return;
+            }
+
+            if (nickname.length > 8) {
+                showSubmitError("暱稱最多 8 個字喔！");
+                return;
+            }
+
+            const submitBtn = document.getElementById('btn-submit-score');
+            const statusMsg = document.getElementById('submit-status-msg');
+
+            // 禁用 UI 防止重複點擊
+            nicknameInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>傳送中</span>`;
+            statusMsg.className = "text-xs text-purple-300";
+            statusMsg.innerText = "正在登錄榮耀之塔...";
+
+            try {
+                // 安全路徑規約：/artifacts/{appId}/public/data/{collectionName}
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                
+                await addDoc(colRef, {
+                    name: nickname,
+                    score: currentScore,
+                    mode: currentGameMode,
+                    date: Date.now(),
+                    userId: currentUser.uid
+                });
+
+                // 送出成功
+                statusMsg.className = "text-xs text-green-400 font-bold";
+                statusMsg.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>恭喜！您已成功登錄分數龍虎榜。`;
+                submitBtn.innerHTML = `<i class="fa-solid fa-check"></i><span>完成</span>`;
+
+                // 延遲返回選單並切換排行榜對應頁籤
+                setTimeout(() => {
+                    switchLeaderboardTab(currentGameMode);
+                    exitToMenu();
+                }, 1500);
+
+            } catch (error) {
+                console.error("寫入龍虎榜失敗:", error);
+                statusMsg.className = "text-xs text-red-400 font-bold";
+                statusMsg.innerText = "寫入失敗，請確認網路連線。";
+                nicknameInput.disabled = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>重試</span>`;
+            }
+        }
+
+        // 提示錯誤訊息（登錄龍虎榜用）
+        function showSubmitError(msg) {
+            const statusMsg = document.getElementById('submit-status-msg');
+            statusMsg.className = "text-xs text-red-400 font-bold animate__animated animate__shakeX";
+            statusMsg.innerText = msg;
+        }
+
+        // 退出到主選單
+        function exitToMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            renderLeaderboard();
+        }
+
+        // 重新開始當前模式
+        function restartGame() {
+            startGame(currentGameMode);
+        }
+
+        // 防止 HTML 注入的安全過濾函數
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 將重要函式掛載至全域 window 物件，以供 HTML 中 inline 事件呼叫
+        window.startGame = startGame;
+        window.submitAnswer = submitAnswer;
+        window.exitToMenu = exitToMenu;
+        window.restartGame = restartGame;
+        window.submitToLeaderboard = submitToLeaderboard;
+        window.switchLeaderboardTab = switchLeaderboardTab;
+    </script>
+</body>
+</html>
